@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Top 50 Live Subscriber Count</title>
+
+<style>
+*{
+  box-sizing:border-box;
+}
+
+html,body{
+  margin:0;
+  width:100%;
+  height:100%;
+  background:#120018;
+  font-family:Arial,sans-serif;
+}
+
+body{
+  overflow:hidden;
+}
+
+.header{
+  height:55px;
+  background:#300044;
+  color:white;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-size:22px;
+  font-weight:bold;
+}
+
+.grid{
+  height:calc(100vh - 55px);
+  padding:6px;
+  display:grid;
+  grid-template-columns:repeat(5,1fr);
+  grid-template-rows:repeat(10,1fr);
+  gap:5px;
+}
+
+.card{
+  position:relative;
+  background:#fff;
+  border-radius:6px;
+  overflow:hidden;
+  border:1px solid #777;
+}
+
+.rank{
+  position:absolute;
+  top:0;
+  left:0;
+  z-index:10;
+
+  width:30px;
+  height:28px;
+
+  background:#ddd;
+  color:#111;
+
+  display:flex;
+  align-items:center;
+  justify-content:center;
+
+  font-size:13px;
+  font-weight:bold;
+}
+
+.title{
+  position:absolute;
+  z-index:9;
+
+  top:0;
+  left:30px;
+  right:0;
+
+  height:28px;
+
+  background:#fff;
+
+  display:flex;
+  align-items:center;
+
+  padding-left:5px;
+
+  color:#111;
+
+  font-size:11px;
+  font-weight:bold;
+
+  white-space:nowrap;
+  overflow:hidden;
+  text-overflow:ellipsis;
+}
+
+.loading{
+  position:absolute;
+  top:28px;
+  left:0;
+  right:0;
+  bottom:0;
+
+  display:flex;
+  align-items:center;
+  justify-content:center;
+
+  font-size:12px;
+  color:#777;
+}
+
+.counter{
+  position:absolute;
+  top:28px;
+  left:0;
+  right:0;
+  bottom:0;
+
+  overflow:hidden;
+}
+
+.counter iframe{
+  width:100%;
+  height:100%;
+  border:0;
+}
+
+@media(max-width:900px){
+
+  body{
+    overflow:auto;
+  }
+
+  .header{
+    height:48px;
+    font-size:17px;
+  }
+
+  .grid{
+    height:auto;
+    min-height:calc(100vh - 48px);
+
+    grid-template-columns:repeat(2,1fr);
+    grid-template-rows:repeat(25,100px);
+  }
+}
+</style>
+</head>
+
+<body>
+
+<div class="header">
+🔴 TOP 50 LIVE SUBSCRIBER COUNT
+</div>
+
+<div class="grid" id="grid"></div>
+
+<script>
+
+/*
+====================================================
+তোমার দেওয়া ৫০টি YouTube channel
+====================================================
+*/
+
+const channels = [
+
+["MrBeast","https://www.youtube.com/@MrBeast"],
+["T-Series","https://www.youtube.com/@tseries"],
+["Cocomelon","https://www.youtube.com/@cocomelon"],
+["SET India","https://www.youtube.com/@SETIndia"],
+["Vlad and Niki","https://www.youtube.com/@VladandNiki"],
+["Stokes Twins","https://www.youtube.com/@StokesTwins"],
+["Kids Diana Show","https://www.youtube.com/@KidsDianaShow"],
+["KIMPRO","https://www.youtube.com/@kimpro"],
+["Like Nastya","https://www.youtube.com/@LikeNastyaOfficial"],
+["Zee Music Company","https://www.youtube.com/@zeemusiccompany"],
+
+["Alejo Igoa","https://www.youtube.com/@AlejoIgoa"],
+["WWE","https://www.youtube.com/@WWE"],
+["Goldmines Telefilms","https://www.youtube.com/@GoldminesTelefilms"],
+["PewDiePie","https://www.youtube.com/@PewDiePie"],
+["Sony SAB","https://www.youtube.com/@sonysab"],
+["Alan's Universe","https://www.youtube.com/@alansuniverse"],
+["BLACKPINK","https://www.youtube.com/@BLACKPINK"],
+["Zee TV","https://www.youtube.com/@zeetv"],
+["ChuChu TV","https://www.youtube.com/@ChuChuTV"],
+["Topper Guild","https://www.youtube.com/@TopperGuild"],
+
+["A4","https://www.youtube.com/@A4a4a4a4"],
+["KLBROBijuRithvik","https://www.youtube.com/@KLBROBijuRithvik"],
+["BTS","https://www.youtube.com/@BTS"],
+["Pinkfong","https://www.youtube.com/@Pinkfong"],
+["ZAMZAM BROTHERS","https://www.youtube.com/@ZAMZAMBROTHERS"],
+["Cristiano","https://www.youtube.com/@cristiano"],
+["Toys and Colors","https://www.youtube.com/@ToysandColors"],
+["T-Series Bhakti Sagar","https://www.youtube.com/@tseriesbhaktisagar"],
+["HYBE LABELS","https://www.youtube.com/@HYBELABELS"],
+["Colors","https://www.youtube.com/@colorstv"],
+
+["Tips Official","https://www.youtube.com/@tipsofficial"],
+["Mark Rober","https://www.youtube.com/@MarkRober"],
+["5-Minute Crafts","https://www.youtube.com/@5MinuteCraftsYouTube"],
+["Zhong","https://www.youtube.com/@Zhong"],
+["Justin Bieber","https://www.youtube.com/@justinbieber"],
+["Fede Vigevani","https://www.youtube.com/@fedevigevani"],
+["Bispo Bruno Leonardo","https://www.youtube.com/@BispoBrunoLeonardo"],
+["ISSEI","https://www.youtube.com/@issei_0806"],
+["Aaj Tak","https://www.youtube.com/@aajtak"],
+["Shemaroo Filmi Gaane","https://www.youtube.com/@ShemarooFilmiGaane"],
+
+["Anaya Kandhal","https://www.youtube.com/@AnayaKandhal"],
+["HAR PAL GEO","https://www.youtube.com/@harpalgeo"],
+["Wave Music","https://www.youtube.com/@wavemusic"],
+["Movieclips","https://www.youtube.com/@movieclips"],
+["Eminem","https://www.youtube.com/@eminem"],
+["Dude Perfect","https://www.youtube.com/@DudePerfect"],
+["Taylor Swift","https://www.youtube.com/@TaylorSwift"],
+["Bad Bunny","https://www.youtube.com/@BadBunnyPR"],
+["Marshmello","https://www.youtube.com/@marshmellomusic"],
+["Ed Sheeran","https://www.youtube.com/@EdSheeran"]
+
+];
+
+
+/*
+====================================================
+CARD তৈরি
+====================================================
+*/
+
+const grid = document.getElementById("grid");
+
+channels.forEach((channel,index)=>{
+
+  const card = document.createElement("div");
+
+  card.className = "card";
+
+  card.innerHTML = `
+
+    <div class="rank">
+      ${index + 1}
+    </div>
+
+    <div class="title">
+      ${channel[0]}
+    </div>
+
+    <div class="loading">
+      Loading live subscriber count...
+    </div>
+
+  `;
+
+  grid.appendChild(card);
+
+});
+
+
+/*
+====================================================
+NOTE
+
+Browser security-এর কারণে YouTube @handle থেকে
+সরাসরি Channel ID resolve করে অন্য domain-এর
+SocialCounts iframe তৈরি করা সবসময় সম্ভব নয়।
+
+তাই নিচের অংশ verified ID থাকলে counter তৈরি করবে।
+====================================================
+*/
+
+
+const verified = {
+
+  "MrBeast":
+  "UCX6OQ3DkcsbYNE6H8uQQuVA",
+
+  "T-Series":
+  "UCq-Fj5jknLsUf-MWSy4_brA"
+
+};
+
+
+/*
+====================================================
+COUNTER LOAD
+====================================================
+*/
+
+document.querySelectorAll(".card").forEach((card,index)=>{
+
+  const name = channels[index][0];
+
+  const id = verified[name];
+
+  if(!id){
+
+    card.querySelector(".loading").textContent =
+      "Channel ID required";
+
+    return;
+
+  }
+
+  const loading =
+    card.querySelector(".loading");
+
+  loading.remove();
+
+  const counter =
+    document.createElement("div");
+
+  counter.className = "counter";
+
+  const iframe =
+    document.createElement("iframe");
+
+  iframe.src =
+    "https://socialcounts.org/youtube-live-subscriber-count/"
+    + id
+    + "/embed?counter=1&fullscreen=true";
+
+  iframe.setAttribute("scrolling","no");
+
+  iframe.setAttribute("allowfullscreen","true");
+
+  counter.appendChild(iframe);
+
+  card.appendChild(counter);
+
+});
+
+</script>
+
+</body>
+</html>
